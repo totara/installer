@@ -19,8 +19,16 @@ class SimpleInstaller extends LibraryInstaller {
      *
      * @param PackageInterface $package
      * @return string
+     * @throws \InvalidArgumentException When the package type is not a supported Totara plugin type.
      */
     public function getInstallPath(PackageInterface $package) {
+        $location = self::getLocationFromPackageType($package->getType());
+        if ($location === null) {
+            throw new \InvalidArgumentException(
+                'Unsupported package type: ' . $package->getType()
+            );
+        }
+
         $name = basename($package->getName());
 
         // Let the plugin choose a new name instead if it likes
@@ -28,8 +36,7 @@ class SimpleInstaller extends LibraryInstaller {
             $name = $package->getExtra()['installer-name'];
         }
 
-        $path = self::getLocationFromPackageType($package->getType());
-        return str_replace('{$name}', $name, $path);
+        return str_replace('{$name}', $name, $location);
     }
 
     /**

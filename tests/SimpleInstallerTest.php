@@ -48,6 +48,16 @@ final class SimpleInstallerTest extends TestCase {
         $this->assertSame('server/blocks/renamed', $installer->getInstallPath($package));
     }
 
+    public function testGetInstallPathRejectsAnUnsupportedType(): void {
+        $installer = $this->make_installer();
+        $package = $this->make_package('totara/something', 'totara-unknown');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unsupported package type: totara-unknown');
+
+        $installer->getInstallPath($package);
+    }
+
     public function testSupportsReturnsTrueForAKnownTotaraType(): void {
         $io = $this->createMock(IOInterface::class);
         $io->expects($this->once())->method('debug');
